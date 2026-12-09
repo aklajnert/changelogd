@@ -114,6 +114,40 @@ def test_command_line_interface():
     assert "Show this message and exit." in help_result.output
 
 
+def test_show_release_from_changelog(setup_env):
+    """Show the latest published or a specifically requested release."""
+    runner = CliRunner()
+    init = runner.invoke(commands.init)
+    assert init.exit_code == 0
+
+    changelog = (
+        BASE
+        + PARTIAL_RELEASE_HEADER
+        + SECOND_RELEASE_HEADER
+        + SECOND_RELEASE
+        + INITIAL_RELEASE
+    )
+    output_path = config.Config().output_path
+    output_path.write_text(changelog)
+
+    latest = runner.invoke(commands.show)
+    assert latest.exit_code == 0
+    assert latest.stdout == SECOND_RELEASE_HEADER + SECOND_RELEASE + "\n"
+
+    older = runner.invoke(commands.show, ["initial-release"])
+    assert older.exit_code == 0
+    assert older.stdout == INITIAL_RELEASE[1:]
+
+    unknown = runner.invoke(commands.show, ["missing-release"])
+    assert unknown.exit_code != 0
+    assert "The release 'missing-release' doesn't exist." in unknown.output
+
+    output_path.unlink()
+    missing_file = runner.invoke(commands.show)
+    assert missing_file.exit_code != 0
+    assert "The changelog file does not exist:" in missing_file.output
+
+
 def test_full_flow(setup_env, monkeypatch, caplog, fake_date):
     """
     This function tests full functionality from fresh start through few releases.

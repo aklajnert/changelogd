@@ -63,6 +63,18 @@ def draft(
 
 
 @command_decorator
+@click.argument("version", required=False)
+def show(
+    _: click.core.Context,
+    config: Config,
+    version: typing.Optional[str],
+    **options: typing.Optional[str],
+) -> None:
+    """Show a release from the generated changelog."""
+    changelogd.show(config, version)
+
+
+@command_decorator
 @click.argument("version")
 @click.option(
     "--empty",
@@ -108,7 +120,7 @@ def entry(
 
 
 def register_commands(cli: click.core.Group) -> None:
-    commands = (init, draft, partial, release, entry)
+    commands = (init, draft, show, partial, release, entry)
 
     for command in commands:
         cli.add_command(command)
