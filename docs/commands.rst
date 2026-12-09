@@ -73,6 +73,24 @@ will be printed to the stdout stream.
    ### Features
    * [#100](http://repo/issues/100): A new feature implementation. ([@user](user@example.com))
     
+show
+----
+
+Show one release from the generated changelog file. If no version is provided,
+the latest published release is shown; an unreleased section is skipped.
+
+.. code-block:: bash
+
+   $ changelogd show
+   ## 0.1.0 (2020-01-13)
+   Demo release
+
+   $ changelogd show 0.1.0
+   ## 0.1.0 (2020-01-13)
+   Demo release
+
+The command reads the configured output file (``output_file`` in ``config.yaml``).
+
 release
 -------
 
