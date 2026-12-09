@@ -289,6 +289,8 @@ def _extract_release(
         sys.exit("No published releases found in the changelog.")
 
     start = headings[selected_index].start()
+    if version is None and selected_index > 0:
+        start -= 2 if markdown[start - 2 : start] == "\r\n" else 1
     end = (
         headings[selected_index + 1].start()
         if selected_index + 1 < len(headings)
