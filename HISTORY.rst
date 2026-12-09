@@ -1,6 +1,13 @@
 History  
 =======
 
+1.0 (2026-12-09)  
+----------------
+
+Features  
+~~~~~~~~
+* `#105 <https://github.com/aklajnert/changelogd/pull/105>`_: Add a show command to display the latest published or a specified release from the generated changelog.
+
 0.1.11 (2026-09-21)  
 -------------------
 

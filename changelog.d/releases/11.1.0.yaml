@@ -1,0 +1,11 @@
+entries:
+  feature:
+  - message: Add a show command to display the latest published or a specified 
+      release from the generated changelog.
+    pr_ids:
+    - '105'
+    timestamp: 1796814284
+previous_release: 0.1.11
+release_date: '2026-12-09'
+release_description: ''
+release_version: '1.0'
