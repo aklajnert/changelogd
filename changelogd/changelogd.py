@@ -265,15 +265,16 @@ def draft(config: Config, version: str) -> None:
 
 def show(config: Config, version: typing.Optional[str]) -> None:
     releases = _prepare_releases({}, config.releases_dir)
+    release_data: typing.Optional[typing.Dict[str, typing.Any]] = None
     if version is None:
         if not releases:
             sys.exit("No published releases found in the changelog.")
         release_data = releases[0]
     else:
-        release_data = next(
-            (item for item in releases if item.get("release_version") == version),
-            None,
-        )
+        for item in releases:
+            if item.get("release_version") == version:
+                release_data = item
+                break
         if release_data is None:
             sys.exit(f"The release '{version}' doesn't exist.")
 
