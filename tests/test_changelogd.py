@@ -114,38 +114,88 @@ def test_command_line_interface():
     assert "Show this message and exit." in help_result.output
 
 
-def test_show_release_from_changelog(setup_env):
+def test_show_release_from_release_files(setup_env):
     """Show the latest published or a specifically requested release."""
     runner = CliRunner()
     init = runner.invoke(commands.init)
     assert init.exit_code == 0
 
-    changelog = (
-        BASE
-        + PARTIAL_RELEASE_HEADER
-        + SECOND_RELEASE_HEADER
-        + SECOND_RELEASE
-        + INITIAL_RELEASE
-    )
-    output_path = config.Config().output_path
-    output_path.write_text(changelog)
+    releases_dir = config.Config().releases_dir
+    releases = [
+        (
+            "0.initial-release.yaml",
+            {
+                "release_version": "initial-release",
+                "release_date": "2020-02-02",
+                "release_description": "First release",
+                "entries": {"feature": [{"message": "Initial feature"}]},
+            },
+        ),
+        (
+            "1.second-release.yaml",
+            {
+                "release_version": "second-release",
+                "release_date": "2020-02-03",
+                "release_description": "Second release",
+                "entries": {"feature": [{"message": "New feature"}]},
+            },
+        ),
+    ]
+    for filename, release in releases:
+        with (releases_dir / filename).open("w") as release_file:
+            yaml.dump(release, release_file)
+
+    assert not config.Config().output_path.exists()
 
     latest = runner.invoke(commands.show)
     assert latest.exit_code == 0
-    assert latest.stdout == SECOND_RELEASE_HEADER + SECOND_RELEASE + "\n"
+    assert "## second-release (2020-02-03)" in latest.stdout
+    assert "Second release" in latest.stdout
+    assert "New feature" in latest.stdout
 
     older = runner.invoke(commands.show, ["initial-release"])
     assert older.exit_code == 0
-    assert older.stdout == INITIAL_RELEASE[1:]
+    assert "## initial-release (2020-02-02)" in older.stdout
+    assert "First release" in older.stdout
+    assert "Initial feature" in older.stdout
 
     unknown = runner.invoke(commands.show, ["missing-release"])
     assert unknown.exit_code != 0
     assert "The release 'missing-release' doesn't exist." in unknown.output
 
-    output_path.unlink()
-    missing_file = runner.invoke(commands.show)
-    assert missing_file.exit_code != 0
-    assert "The changelog file does not exist:" in missing_file.output
+    for release_file in releases_dir.glob("*.yaml"):
+        release_file.unlink()
+    empty = runner.invoke(commands.show)
+    assert empty.exit_code != 0
+    assert "No published releases found" in empty.output
+
+
+def test_show_release_uses_configured_template(setup_env):
+    """Render a release with the configured format without reading the output file."""
+    runner = CliRunner()
+    init = runner.invoke(commands.init, ["--rst"])
+    assert init.exit_code == 0
+
+    releases_dir = config.Config().releases_dir
+    with (releases_dir / "0.1.0.yaml").open("w") as release_file:
+        yaml.dump(
+            {
+                "release_version": "1.0",
+                "release_date": "2026-12-09",
+                "release_description": "First release",
+                "entries": {"feature": [{"message": "A feature"}]},
+            },
+            release_file,
+        )
+
+    shown = runner.invoke(commands.show)
+    assert shown.exit_code == 0
+    assert "1.0 (2026-12-09)" in shown.stdout
+    assert "----------------" in shown.stdout
+    assert "First release" in shown.stdout
+    assert "A feature" in shown.stdout
+
+    assert not config.Config().output_path.exists()
 
 
 def test_full_flow(setup_env, monkeypatch, caplog, fake_date):

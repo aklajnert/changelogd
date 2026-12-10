@@ -263,51 +263,22 @@ def draft(config: Config, version: str) -> None:
     print(draft)
 
 
-def _extract_release(
-    markdown: str, version: typing.Optional[str], partial_name: str
-) -> str:
-    headings = list(
-        re.finditer(
-            r"^## ([^\r\n]+?) \(\d{4}-\d{2}-\d{2}\)[ \t]*$",
-            markdown,
-            re.MULTILINE,
-        )
-    )
-    selected_index = None
-    for index, heading in enumerate(headings):
-        release_version = heading.group(1)
-        if version is not None and release_version == version:
-            selected_index = index
-            break
-        if version is None and release_version != partial_name:
-            selected_index = index
-            break
-
-    if selected_index is None:
-        if version is not None:
-            sys.exit(f"The release '{version}' doesn't exist.")
-        sys.exit("No published releases found in the changelog.")
-
-    start = headings[selected_index].start()
-    if version is None and selected_index > 0:
-        start -= 2 if markdown[start - 2 : start] == "\r\n" else 1
-    end = (
-        headings[selected_index + 1].start()
-        if selected_index + 1 < len(headings)
-        else len(markdown)
-    )
-    return markdown[start:end]
-
-
 def show(config: Config, version: typing.Optional[str]) -> None:
-    output_path = config.output_path
-    if not output_path.is_file():
-        sys.exit(f"The changelog file does not exist: {output_path}.")
+    releases = _prepare_releases({}, config.releases_dir)
+    if version is None:
+        if not releases:
+            sys.exit("No published releases found in the changelog.")
+        release_data = releases[0]
+    else:
+        release_data = next(
+            (item for item in releases if item.get("release_version") == version),
+            None,
+        )
+        if release_data is None:
+            sys.exit(f"The release '{version}' doesn't exist.")
 
-    with output_path.open() as output_file:
-        markdown = output_file.read()
-
-    print(_extract_release(markdown, version, config.partial_name), end="")
+    resolver = Resolver(config)
+    print(resolver.resolve_release(release_data), end="")
 
 
 def release(
