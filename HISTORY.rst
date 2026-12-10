@@ -1,6 +1,13 @@
 History  
 =======
 
+1.0.1 (2026-12-10)  
+------------------
+
+Bug fixes  
+~~~~~~~~~
+* `#106 <https://github.com/aklajnert/changelogd/pull/106>`_: Fix the show command to render releases from saved release data.
+
 1.0 (2026-12-09)  
 ----------------
 

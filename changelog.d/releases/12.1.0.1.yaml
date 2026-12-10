@@ -1,0 +1,10 @@
+entries:
+  bug:
+  - message: Fix the show command to render releases from saved release data.
+    pr_ids:
+    - '106'
+    timestamp: 1796880242
+previous_release: '1.0'
+release_date: '2026-12-10'
+release_description: ''
+release_version: 1.0.1

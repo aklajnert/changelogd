@@ -1,5 +1,0 @@
-message: Fix the show command to render releases from saved release data.
-pr_ids:
-- '106'
-timestamp: 1796880242
-type: bug
