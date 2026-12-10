@@ -76,8 +76,9 @@ will be printed to the stdout stream.
 show
 ----
 
-Show one release from the generated changelog file. If no version is provided,
-the latest published release is shown; an unreleased section is skipped.
+Show one release by rendering its data from the ``releases`` directory with the
+configured release and entry templates. If no version is provided, the latest
+published release is shown.
 
 .. code-block:: bash
 
@@ -89,7 +90,8 @@ the latest published release is shown; an unreleased section is skipped.
    ## 0.1.0 (2020-01-13)
    Demo release
 
-The command reads the configured output file (``output_file`` in ``config.yaml``).
+This command does not read the generated changelog file (``output_file`` in
+``config.yaml``).
 
 release
 -------

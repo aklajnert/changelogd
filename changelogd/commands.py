@@ -70,7 +70,7 @@ def show(
     version: typing.Optional[str],
     **options: typing.Optional[str],
 ) -> None:
-    """Show a release from the generated changelog."""
+    """Render a saved release."""
     changelogd.show(config, version)
 
 

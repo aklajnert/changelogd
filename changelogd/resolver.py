@@ -33,6 +33,16 @@ class Resolver:
         template = templates["main"]
         return template.render(**self._config.get_context(), releases=resolved_releases)
 
+    def resolve_release(self, release: typing.Dict) -> str:
+        env = jinja2.Environment(
+            loader=jinja2.FileSystemLoader(self._templates_dir.as_posix()),
+        )
+        templates = self._get_template_file_names(
+            self._templates_dir, ("entry", "release"), env
+        )
+        message_types = self._config.get_value("message_types", [])
+        return self._resolve_release(message_types, release, templates)
+
     def _resolve_release(
         self,
         message_types: typing.List[typing.Dict],
